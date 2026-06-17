@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Currency Converter</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="card">
+
+        <h1>💱 Currency Converter</h1>
+        <p class="subtitle">
+            Konversi Mata Uang Dunia Secara Real-Time
+        </p>
+
+        <form method="POST">
+
+            <div class="form-group">
+                <label>Nominal</label>
+                <input
+                    type="number"
+                    step="0.01"
+                    name="amount"
+                    placeholder="Masukkan nominal"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <label>Mata Uang Asal</label>
+                <select name="from_currency">
+
+                    {% for code, negara in currencies.items() %}
+                    <option value="{{ code }}">
+                        {{ code }} - {{ negara }}
+                    </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Mata Uang Tujuan</label>
+                <select name="to_currency">
+
+                    {% for code, negara in currencies.items() %}
+                    <option value="{{ code }}">
+                        {{ code }} - {{ negara }}
+                    </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <button type="submit">
+                Konversi Sekarang
+            </button>
+
+        </form>
+
+        {% if result %}
+        <div class="result-box">
+
+            <h2>Hasil Konversi</h2>
+
+            <p class="rate">
+                Kurs Saat Ini:
+            </p>
+
+            <p>
+                1 = {{ rate }}
+            </p>
+
+            <h3>
+                {{ "{:,.2f}".format(result) }}
+            </h3>
+
+        </div>
+        {% endif %}
+
+        {% if error %}
+        <div class="error-box">
+            {{ error }}
+        </div>
+        {% endif %}
+
+    </div>
+
+</div>
+
+</body>
+</html>

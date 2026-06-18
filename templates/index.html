@@ -1,88 +1,192 @@
 <!DOCTYPE html>
 <html lang="id">
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <head>
+    <style>
+.select2-container {
+    width: 100% !important;
+}
+
+.select2-selection {
+    height: 45px !important;
+    border-radius: 10px !important;
+}
+
+.select2-selection__rendered {
+    line-height: 45px !important;
+}
+
+.select2-selection__arrow {
+    height: 45px !important;
+}
+</style>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Currency Converter</title>
+    <title>Global Currency Converter</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 
     <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <link rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.css">
 </head>
+
+<script>
+const currencies = [
+    { code: "AUD", name: "Australia Dollar" },
+    { code: "BRL", name: "Brazil Real" },
+    { code: "CAD", name: "Canada Dollar" },
+    { code: "CHF", name: "Swiss Franc" },
+    { code: "CNY", name: "Chinese Yuan" },
+    { code: "EUR", name: "Euro" },
+    { code: "GBP", name: "British Pound" },
+    { code: "HKD", name: "Hong Kong Dollar" },
+    { code: "IDR", name: "Indonesian Rupiah" },
+    { code: "INR", name: "Indian Rupee" },
+    { code: "JPY", name: "Japanese Yen" },
+    { code: "KRW", name: "South Korean Won" },
+    { code: "MYR", name: "Malaysian Ringgit" },
+    { code: "NZD", name: "New Zealand Dollar" },
+    { code: "PHP", name: "Philippine Peso" },
+    { code: "SAR", name: "Saudi Riyal" },
+    { code: "SGD", name: "Singapore Dollar" },
+    { code: "THB", name: "Thai Baht" },
+    { code: "USD", name: "United States Dollar" },
+    { code: "VND", name: "Vietnam Dong" }
+];
+
+// Urutkan A-Z berdasarkan kode mata uang
+currencies.sort((a, b) => a.code.localeCompare(b.code));
+
+function populateCurrencies() {
+    const from = document.getElementById("fromCurrency");
+    const to = document.getElementById("toCurrency");
+
+    currencies.forEach(currency => {
+        const option1 = document.createElement("option");
+        option1.value = currency.code;
+        option1.textContent = `${currency.code} - ${currency.name}`;
+        from.appendChild(option1);
+
+        const option2 = document.createElement("option");
+        option2.value = currency.code;
+        option2.textContent = `${currency.code} - ${currency.name}`;
+        to.appendChild(option2);
+    });
+
+    from.value = "USD";
+    to.value = "IDR";
+}
+
+populateCurrencies();
+
+$(document).ready(function () {
+    $('.currency-select').select2({
+        placeholder: "Cari mata uang...",
+        allowClear: true,
+        width: '100%'
+    });
+});
+</script>
 
 <body>
 
+<div class="overlay"></div>
+
 <div class="container">
 
-    <div class="card">
+    <div class="converter-card">
 
-        <h1>💱 Currency Converter</h1>
-        <p class="subtitle">
-            Konversi Mata Uang Dunia Secara Real-Time
-        </p>
+        <div class="header">
+
+            <div class="logo">
+                <i class="fa-solid fa-money-bill-transfer"></i>
+            </div>
+
+            <h1>Global Currency Converter</h1>
+            <p>Real-Time Currency Exchange Rates</p>
+
+        </div>
 
         <form method="POST">
 
             <div class="form-group">
                 <label>Nominal</label>
+
                 <input
                     type="number"
-                    step="0.01"
                     name="amount"
-                    placeholder="Masukkan nominal"
-                    required>
+                    step="0.01"
+                    required
+                    placeholder="Masukkan nominal">
             </div>
 
-            <div class="form-group">
-                <label>Mata Uang Asal</label>
-                <select name="from_currency">
+            <div class="currency-row">
 
-                    {% for code, negara in currencies.items() %}
-                    <option value="{{ code }}">
-                        {{ code }} - {{ negara }}
-                    </option>
-                    {% endfor %}
+                <div class="form-group">
 
-                </select>
+                    <label>Mata Uang Asal</label>
+
+                    <select
+                        name="from_currency"
+                        id="fromCurrency">
+
+                        {% for code, country in currencies|dictsort %}
+                        <option value="{{ code }}">
+                            {{ code }} - {{ country }}
+                        </option>
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <button
+                    type="button"
+                    id="swapBtn"
+                    class="swap-btn">
+
+                    <i class="fa-solid fa-right-left"></i>
+
+                </button>
+
+                <div class="form-group">
+
+                    <label>Mata Uang Tujuan</label>
+
+                    <select
+                        name="to_currency"
+                        id="toCurrency">
+
+                        {% for code, country in currencies|dictsort %}
+                        <option value="{{ code }}">
+                            {{ code }} - {{ country }}
+                        </option>
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
             </div>
 
-            <div class="form-group">
-                <label>Mata Uang Tujuan</label>
-                <select name="to_currency">
+            <button
+                type="submit"
+                class="btn-convert">
 
-                    {% for code, negara in currencies.items() %}
-                    <option value="{{ code }}">
-                        {{ code }} - {{ negara }}
-                    </option>
-                    {% endfor %}
-
-                </select>
-            </div>
-
-            <button type="submit">
+                <i class="fa-solid fa-arrow-right-arrow-left"></i>
                 Konversi Sekarang
+
             </button>
 
         </form>
-
-        {% if result %}
-        <div class="result-box">
-
-            <h2>Hasil Konversi</h2>
-
-            <p class="rate">
-                Kurs Saat Ini:
-            </p>
-
-            <p>
-                1 = {{ rate }}
-            </p>
-
-            <h3>
-                {{ "{:,.2f}".format(result) }}
-            </h3>
-
-        </div>
-        {% endif %}
 
         {% if error %}
         <div class="error-box">
@@ -90,9 +194,65 @@
         </div>
         {% endif %}
 
+        {% if result %}
+
+        <div class="result-box">
+
+            <h3>Hasil Konversi</h3>
+
+            <div class="result-value">
+                {{ "{:,.2f}".format(result) }}
+            </div>
+
+            <div class="rate-value">
+                Kurs Saat Ini: 1 = {{ rate }}
+            </div>
+
+        </div>
+
+        {% endif %}
+
     </div>
 
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const fromSelect = new TomSelect("#fromCurrency", {
+        create: false,
+        searchField: ["text"],
+        sortField: {
+            field: "text",
+            direction: "asc"
+        }
+    });
+
+    const toSelect = new TomSelect("#toCurrency", {
+        create: false,
+        searchField: ["text"],
+        sortField: {
+            field: "text",
+            direction: "asc"
+        }
+    });
+
+    document.getElementById("swapBtn").addEventListener("click", function () {
+
+        const fromValue = fromSelect.getValue();
+        const toValue = toSelect.getValue();
+
+        fromSelect.setValue(toValue);
+        toSelect.setValue(fromValue);
+
+    });
+
+});
+
+</script>
 
 </body>
 </html>

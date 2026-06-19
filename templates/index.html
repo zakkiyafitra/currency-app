@@ -304,6 +304,10 @@
         Kurs Saat Ini: 1 = -
     </div>
 
+    <div class="exchange-rate" id="update-time" style="margin-top:8px;">
+    Terakhir Diperbarui: -
+</div>
+
     <br>
 
     <button id="copy-btn"
@@ -511,6 +515,20 @@ document
             );
 
         const data = await response.json();
+        const updateDate = new Date();
+
+        const formattedDate =
+            updateDate.toLocaleString("id-ID", {
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit"
+            });
+
+        document.getElementById("update-time").innerHTML =
+            `🕒 Terakhir Diperbarui: ${formattedDate} WITA`;
 
         const rate =
             data.rates[selectedTarget];

@@ -203,6 +203,22 @@
             background: linear-gradient(135deg, #4f46e5, #4338ca);
         }
 
+        .spinner {
+        width: 25px;
+        height: 25px;
+        border: 3px solid #e2e8f0;
+        border-top: 3px solid #6366f1;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin: auto;
+        }
+
+        @keyframes spin {
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
         /* --- DISPLAY HASIL PREMIUM --- */
         .result-box {
             margin-top: 32px;
@@ -238,12 +254,12 @@
 <body>
 
 <div class="container">
-    <h1>Global Currency Converter</h1>
-    <div class="subtitle">Real-Time Currency Exchange Rates</div>
+    <h1>Konverter Mata Uang Global</h1>
+    <div class="subtitle">Pantau kurs terkini dan konversi mata uang dunia secara cepat, mudah, dan akurat.</div>
 
     <!-- Input Nominal -->
     <div class="form-group">
-        <label for="nominal">Nominal</label>
+        <label for="nominal">JUMLAH UANG</label>
         <input type="number" id="nominal" placeholder="Masukkan nominal" value="12">
     </div>
 
@@ -277,12 +293,29 @@
     <!-- Tombol Konversi -->
     <button class="convert-btn" id="convert-btn">Konversi Sekarang</button>
 
-    <!-- Hasil Konversi -->
-    <div class="result-box">
-        <h3>Hasil Konversi</h3>
-        <div class="result-value" id="result-display">0.00</div>
-        <div class="exchange-rate" id="rate-display">Kurs Saat Ini: 1 = -</div>
+<div class="result-box">
+    <h3>Hasil Konversi</h3>
+
+    <div class="result-value" id="result-display">
+        0.00
     </div>
+
+    <div class="exchange-rate" id="rate-display">
+        Kurs Saat Ini: 1 = -
+    </div>
+
+    <br>
+
+    <button id="copy-btn"
+        style="
+        padding:8px 15px;
+        border:none;
+        border-radius:8px;
+        background:#6366f1;
+        color:white;
+        cursor:pointer;">
+        Copy Hasil
+    </button>
 </div>
 
 <script>
@@ -348,7 +381,7 @@
 
     currencyData.sort((a, b) => a.code.localeCompare(b.code));
 
-    let selectedSource = "AUD";
+    let selectedSource = "USD";
     let selectedTarget = "IDR";
 
     function setupDropdown(containerId, selectedCode, callback) {
@@ -449,59 +482,70 @@
         });
     }
 
-    refreshDropdowns();
+refreshDropdowns();
 
 document
-    .getElementById("convert-btn")
-    .addEventListener("click", async () => {
+.getElementById("convert-btn")
+.click();
 
-        const nominal =
-            parseFloat(document.getElementById("nominal").value) || 0;
+document
+.getElementById("convert-btn")
+.addEventListener("click", async () => {
 
-        if (!selectedSource || !selectedTarget) {
-            alert("Pilih mata uang terlebih dahulu");
-            return;
-        }
+    const nominal =
+        parseFloat(document.getElementById("nominal").value) || 0;
 
-        try {
+    if (!selectedSource || !selectedTarget) {
+        alert("Pilih mata uang terlebih dahulu");
+        return;
+    }
 
-            document.getElementById("result-display").innerText = "Loading...";
+    try {
 
-            const response = await fetch(
+        document.getElementById("result-display").innerHTML =
+            '<div class="spinner"></div>';
+
+        const response =
+            await fetch(
                 `https://open.er-api.com/v6/latest/${selectedSource}`
             );
 
-            const data = await response.json();
+        const data = await response.json();
 
-            if (!data.rates[selectedTarget]) {
-                throw new Error("Mata uang tidak ditemukan");
-            }
+        const rate =
+            data.rates[selectedTarget];
 
-            const rate = data.rates[selectedTarget];
+        const result =
+            nominal * rate;
 
-            const result = nominal * rate;
-
-            document.getElementById("result-display").innerText =
-                result.toLocaleString("id-ID", {
+        document.getElementById("result-display")
+            .innerText =
+            result.toLocaleString(
+                "id-ID",
+                {
                     minimumFractionDigits: 2,
                     maximumFractionDigits: 2
-                });
+                }
+            );
 
-            document.getElementById(
-                "rate-display"
-            ).innerText =
-                `Kurs Saat Ini: 1 ${selectedSource} = ${rate.toLocaleString("id-ID")} ${selectedTarget}`;
+        document.getElementById("rate-display")
+            .innerText =
+            `Kurs Saat Ini: 1 ${selectedSource} = ${rate.toLocaleString("id-ID")} ${selectedTarget}`;
 
-        } catch (error) {
+    }
+    catch (error) {
 
-            console.error(error);
+        console.error(error);
 
-            document.getElementById("result-display").innerText = "Error";
+        document.getElementById("result-display")
+            .innerText =
+            "Error";
 
-            document.getElementById("rate-display").innerText =
-                "Gagal mengambil kurs real-time";
-        }
-    });
+        document.getElementById("rate-display")
+            .innerText =
+            "Gagal mengambil data kurs";
+    }
+});
 
     document
         .getElementById("convert-btn")
@@ -537,6 +581,24 @@ document
         window.onload = () => {
     document.getElementById("convert-btn").click();
 };
+window.onload = () => {
+
+    document
+    .getElementById("convert-btn")
+    .click();
+
+};
+
+document
+.getElementById("copy-btn")
+.addEventListener("click", () => {
+
+    navigator.clipboard.writeText(
+        document.getElementById("result-display").innerText
+    );
+
+    alert("Hasil berhasil disalin");
+});
 </script>
 
 

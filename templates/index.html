@@ -545,10 +545,13 @@ document
                     maximumFractionDigits: 2
                 }
             );
-
+            
         document.getElementById("rate-display")
             .innerText =
-            `Kurs Saat Ini: 1 ${selectedSource} = ${rate.toLocaleString("id-ID")} ${selectedTarget}`;
+            `1 ${selectedSource} ≈ ${rate.toLocaleString("id-ID", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            })} ${selectedTarget}`;
 
     }
     catch (error) {
@@ -590,11 +593,11 @@ document
                     maximumFractionDigits: 2
                 });
 
-            document.getElementById(
-                "rate-display"
-            ).innerText = `Kurs Saat Ini: 1 ${selectedSource} = ${rate.toLocaleString(
-                "id-ID"
-            )} ${selectedTarget}`;
+            document.getElementById("rate-display").innerText =
+            `1 ${selectedSource} ≈ Rp${rate.toLocaleString("id-ID", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            })}`;
         });
         window.onload = () => {
     document.getElementById("convert-btn").click();
